@@ -1,0 +1,31 @@
+<Project Sdk="OpenAvalon.Sdk">
+
+  <PropertyGroup>
+    <!-- The name says Windows, but OpenAvalon runs this target on Linux and macOS too. It also selects the
+         CoreWF build that has no System.Xaml of its own, so the app loads only OpenAvalon's. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>RehostedWorkflowDesigner.Engine</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.IO" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+    <InternalsVisibleTo Include="WorkflowDesigner.Engine.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="UiPath.Workflow" Version="$(CoreWFVersion)" />
+    <!-- CoreWF asks for a 4.13 preview. These lift it to a release that also has the completion services. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="$(RoslynVersion)" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Scripting" Version="$(RoslynVersion)" />
+    <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic.Features" Version="$(RoslynVersion)" />
+  </ItemGroup>
+
+</Project>
