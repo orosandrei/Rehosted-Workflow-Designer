@@ -1,10 +1,12 @@
 # .NET Rehosted Workflow Designer #
 
+[![Build](https://github.com/orosandrei/Rehosted-Workflow-Designer/actions/workflows/build.yml/badge.svg)](https://github.com/orosandrei/Rehosted-Workflow-Designer/actions/workflows/build.yml)
+
 A Windows Workflow Foundation designer that runs on Linux, macOS and Windows, on .NET 10.
 
-![The designer, paused at a breakpoint in a flowchart](rehosted-workflow-designer-crossplatform.png)
-
 > The original app for .NET Framework and Windows is on the [master-windows](https://github.com/orosandrei/Rehosted-Workflow-Designer/tree/master-windows) branch. See [what changed](#differences-from-master-windows).
+
+![The designer, paused at a breakpoint in a flowchart](rehosted-workflow-designer-crossplatform.png)
 
 ## Getting started ##
 
