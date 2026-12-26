@@ -1,33 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Activities.Tracking;
-using System.IO;
 
 namespace RehostedWorkflowDesigner.Helpers
 {
-
     /// <summary>
     /// Workflow Tracking Participant - Custom Implementation
     /// </summary>
     class CustomTrackingParticipant : TrackingParticipant
     {
-        public string TrackData = String.Empty;
-
         /// <summary>
-        /// Appends the current TrackingRecord data to the Workflow Execution Log
+        /// Raised for every activity state change, on the thread that runs the workflow
         /// </summary>
-        /// <param name="trackRecord">Tracking Record Data</param>
-        /// <param name="timeStamp">Timestamp</param>
-        protected override void Track(TrackingRecord trackRecord, TimeSpan timeStamp)
-        {
-            ActivityStateRecord recordEntry = trackRecord as ActivityStateRecord;
+        public event Action<string> Tracked;
 
-            if (recordEntry != null)
+        protected override void Track(TrackingRecord trackRecord, TimeSpan timeout)
+        {
+            if (trackRecord is ActivityStateRecord recordEntry)
             {
-                TrackData += String.Format("[{0}] [{1}] [{2}]" + Environment.NewLine, recordEntry.EventTime.ToLocalTime().ToString(), recordEntry.Activity.Name, recordEntry.State);
+                Tracked?.Invoke(String.Format("[{0}] [{1}] [{2}]", recordEntry.EventTime.ToLocalTime(), recordEntry.Activity.Name, recordEntry.State));
             }
         }
     }
