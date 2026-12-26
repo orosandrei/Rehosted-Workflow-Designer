@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <!-- external/AvalonEdit brings a NuGet.config that needs a GitHub token. This file also applies to that
+         submodule (it has no Directory.Build.props of its own), so every project restores with our config. -->
+    <RestoreConfigFile>$(MSBuildThisFileDirectory)nuget.config</RestoreConfigFile>
+
+    <!-- The external/CoreWF commit that eng/pack-corewf packs. Change it together with the submodule. -->
+    <CoreWFCommit>bc3fc2f1</CoreWFCommit>
+    <CoreWFVersion>6.1.0-develop.$(CoreWFCommit)</CoreWFVersion>
+    <RoslynVersion>5.6.0</RoslynVersion>
+  </PropertyGroup>
+</Project>

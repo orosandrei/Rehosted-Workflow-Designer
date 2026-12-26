@@ -1,29 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System;
 using System.Activities;
-using System.Activities.Core.Presentation;
-using System.Activities.Presentation;
-using System.Activities.Presentation.Metadata;
-using System.Activities.Presentation.Toolbox;
-using System.Activities.Statements;
-using System.ServiceModel.Activities;
-using System.Activities.Presentation.Validation;
-using Microsoft.CSharp.Activities;
-using System.Activities.XamlIntegration;
-using System.Activities.Tracking;
-using System.Net;
-using System.IO;
-using System.Windows.Forms;
-using Newtonsoft.Json;
 using System.Collections.ObjectModel;
-using Newtonsoft.Json.Linq;
+using System.ComponentModel;
+using System.Text.Json.Nodes;
 
 namespace MeetupWfIntro.MeetupActivityLibrary.MeetupAPI
 {
     /// <summary>
     /// Custom Activity that retrieves the Member Names and Count for a specified Meetup.Com Event
     /// </summary>
+    /// <remarks>
+    /// Written for version 2 of the Meetup API with API keys, which Meetup no longer offers. Kept as an
+    /// example of a custom activity with several outputs.
+    /// </remarks>
+    [Description("Example for an API that Meetup no longer offers.")]
+    [System.ComponentModel.DisplayName("Get RSVP Members")]
     public class GetRSVPmembers : CodeActivity
     {
         #region Arguments
@@ -69,45 +60,26 @@ namespace MeetupWfIntro.MeetupActivityLibrary.MeetupAPI
         /// </summary>
         protected override void Execute(CodeActivityContext context)
         {
-            try
+            MembersCount.Set(context, 0);
+            MembersNames.Set(context, new Collection<String>() { });
+
+            string host = "https://api.meetup.com/2/rsvps?event_id={0}&sign=true&key={1}";
+            string url = String.Format(host, EventID.Get(context), ApiKey.Get(context));
+            string response = Http.Client.GetStringAsync(url).GetAwaiter().GetResult();
+
+            RawResponse.Set(context, response);
+
+            var names = new Collection<String>() { };
+
+            JsonArray results = JsonNode.Parse(response)["results"].AsArray();
+
+            foreach (var item in results)
             {
-                MembersCount.Set(context, 0);
-                MembersNames.Set(context, new Collection<String>() { });
-
-                string host = "https://api.meetup.com/2/rsvps?event_id={0}&sign=true&key={1}";
-                string url = String.Format(host, EventID.Get(context), ApiKey.Get(context));
-                string response = String.Empty;
-
-                HttpWebRequest request = HttpWebRequest.Create(url) as HttpWebRequest;
-
-                if (null == request)
-                {
-                    throw new ApplicationException("HttpWebRequest failed");
-                }
-                using (StreamReader sr = new StreamReader(request.GetResponse().GetResponseStream()))
-                {
-                    response = sr.ReadToEnd();
-                }
-
-                RawResponse.Set(context, response);
-
-                var names = new Collection<String>() { };
-
-                JObject o = JObject.Parse(response);
-                JArray a = (JArray)o["results"];
-
-                foreach (var item in a)
-                {
-                    names.Add(item["member"]["name"].ToString());
-                }
-
-                MembersCount.Set(context, a.Count);
-                MembersNames.Set(context, names);
+                names.Add(item["member"]["name"].ToString());
             }
-            catch(Exception ex)
-            {
-                MessageBox.Show(ex.Message);
-            }
+
+            MembersCount.Set(context, results.Count);
+            MembersNames.Set(context, names);
         }
     }
 }

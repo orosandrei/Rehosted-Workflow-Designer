@@ -1,0 +1,6 @@
+[submodule "external/CoreWF"]
+	path = external/CoreWF
+	url = https://github.com/UiPath/CoreWF
+[submodule "external/AvalonEdit"]
+	path = external/AvalonEdit
+	url = https://github.com/lextudio/AvalonEdit

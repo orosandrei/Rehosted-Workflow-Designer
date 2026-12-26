@@ -1,18 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System;
 using System.Activities;
-using System.Activities.Core.Presentation;
-using System.Activities.Presentation;
-using System.Activities.Presentation.Metadata;
-using System.Activities.Presentation.Toolbox;
-using System.Activities.Statements;
-using System.ServiceModel.Activities;
-using System.Activities.Presentation.Validation;
-using Microsoft.CSharp.Activities;
-using System.Activities.XamlIntegration;
-using System.Activities.Tracking;
-using System.Windows.Forms;
 using System.ComponentModel;
 
 namespace MeetupWfIntro.MeetupActivityLibrary.Misc
@@ -20,28 +7,28 @@ namespace MeetupWfIntro.MeetupActivityLibrary.Misc
     /// <summary>
     /// Custom Activity that displays in a MessageBox the Value of the InputData argument
     /// </summary>
+    [Description("Shows a value in a message box.")]
     public sealed class ShowMessageBox : CodeActivity
     {
-        #region Arguments
-        
         public InArgument<Object> InputData { get; set; }
 
-        #endregion
-
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        public ShowMessageBox():base()
+        public ShowMessageBox()
         {
-            this.DisplayName = "Message";
+            DisplayName = "Message";
         }
 
         /// <summary>
-        /// Execution Logic
+        /// Uses the host's <see cref="IUserNotifier"/>; without one the message goes to the console.
         /// </summary>
         protected override void Execute(CodeActivityContext context)
         {
-            MessageBox.Show(this.InputData.Get(context).ToString());
+            string message = InputData.Get(context)?.ToString() ?? String.Empty;
+            IUserNotifier notifier = context.GetExtension<IUserNotifier>();
+
+            if (notifier != null)
+                notifier.Show(message);
+            else
+                Console.WriteLine(message);
         }
     }
 }

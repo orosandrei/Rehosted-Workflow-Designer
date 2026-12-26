@@ -1,0 +1,36 @@
+<Project Sdk="OpenAvalon.Sdk">
+  <!--
+    Compiles the sources of external/AvalonEdit, the fork of AvalonEdit that works without Windows.
+    The fork's own project cannot be used: it sits below a global.json and a NuGet.config that ask for another
+    OpenAvalon version, from a package feed that needs a GitHub token.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ICSharpCode.AvalonEdit</RootNamespace>
+    <AssemblyName>ICSharpCode.AvalonEdit</AssemblyName>
+    <Version>6.3.1.123</Version>
+    <Copyright>2000-2025 AlphaSierraPapa for the SharpDevelop Team</Copyright>
+    <DefineConstants>TRACE</DefineConstants>
+    <Source>..\external\AvalonEdit\ICSharpCode.AvalonEdit\</Source>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(Source)ICSharpCode.AvalonEdit.snk</AssemblyOriginatorKeyFile>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- Warnings about code that is not ours -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningLevel>0</WarningLevel>
+    <RunAnalyzers>false</RunAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LeXtudio.UI.Text.Core" Version="2.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(Source)**\*.cs" Exclude="$(Source)obj\**;$(Source)bin\**" LinkBase="." />
+    <Page Include="$(Source)**\*.xaml" Exclude="$(Source)obj\**;$(Source)bin\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    <Resource Include="$(Source)Search\*.png" Link="Search\%(Filename)%(Extension)" />
+    <Resource Include="$(Source)themes\RightArrow.cur" Link="themes\RightArrow.cur" />
+    <EmbeddedResource Include="$(Source)Highlighting\Resources\*" Exclude="$(Source)Highlighting\Resources\Resources.cs" LogicalName="ICSharpCode.AvalonEdit.Highlighting.Resources.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

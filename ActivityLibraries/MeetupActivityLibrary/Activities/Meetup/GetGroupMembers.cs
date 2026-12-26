@@ -1,29 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System;
 using System.Activities;
-using System.Activities.Core.Presentation;
-using System.Activities.Presentation;
-using System.Activities.Presentation.Metadata;
-using System.Activities.Presentation.Toolbox;
-using System.Activities.Statements;
-using System.ServiceModel.Activities;
-using System.Activities.Presentation.Validation;
-using Microsoft.CSharp.Activities;
-using System.Activities.XamlIntegration;
-using System.Activities.Tracking;
-using System.Net;
-using System.IO;
-using System.Windows.Forms;
-using Newtonsoft.Json;
 using System.Collections.ObjectModel;
-using Newtonsoft.Json.Linq;
+using System.ComponentModel;
+using System.Text.Json.Nodes;
 
 namespace MeetupWfIntro.MeetupActivityLibrary.MeetupAPI
 {
     /// <summary>
     /// Custom Activity that retrieves the Member Names and Count for a specified Meetup.Com Group
     /// </summary>
+    /// <remarks>
+    /// Written for version 2 of the Meetup API with API keys, which Meetup no longer offers. Kept as an
+    /// example of a custom activity with several outputs.
+    /// </remarks>
+    [Description("Example for an API that Meetup no longer offers.")]
     public class GetGroupMembers : CodeActivity
     {
         #region Arguments
@@ -76,32 +66,20 @@ namespace MeetupWfIntro.MeetupActivityLibrary.MeetupAPI
 
             string host = "https://api.meetup.com/2/members?order=name&sign=true&group_urlname={0}&key={1}";
             string url = String.Format(host, GroupUrlName.Get(context), ApiKey.Get(context));
-            string response = String.Empty;
-
-            HttpWebRequest request = HttpWebRequest.Create(url) as HttpWebRequest;
-
-            if (null == request)
-            {
-                throw new ApplicationException("HttpWebRequest failed");
-            }
-            using (StreamReader sr = new StreamReader(request.GetResponse().GetResponseStream()))
-            {
-                response = sr.ReadToEnd();
-            }
+            string response = Http.Client.GetStringAsync(url).GetAwaiter().GetResult();
 
             RawResponse.Set(context, response);
 
             var names = new Collection<String>() { };
 
-            JObject o = JObject.Parse(response);
-            JArray a = (JArray)o["results"];
+            JsonArray results = JsonNode.Parse(response)["results"].AsArray();
 
-            foreach(var item in a)
+            foreach(var item in results)
             {
                 names.Add(item["name"].ToString());
             }
 
-            MembersCount.Set(context, a.Count);
+            MembersCount.Set(context, results.Count);
             MembersNames.Set(context, names);
         }
     }
