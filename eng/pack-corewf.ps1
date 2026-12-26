@@ -13,6 +13,7 @@ foreach ($project in 'UiPath.Workflow.Runtime', 'UiPath.Workflow') {
     dotnet pack "$src/$project/$project.csproj" -c Debug -clp:ErrorsOnly `
         -p:Optimize=true `
         "-p:SolutionDir=$src/" `
+        "-p:RestoreConfigFile=$src/NuGet.Config" `
         -p:EnableWindowsTargeting=true `
         -p:EnableSourceControlManagerQueries=false `
         -p:EnableSourceLink=false `

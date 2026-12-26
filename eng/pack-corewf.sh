@@ -14,10 +14,12 @@ esac
 
 # Debug, because CoreWF's Release build runs a Windows-only command that deletes from the user's NuGet cache.
 # Source control queries are off because its SourceLink version cannot read partial clones.
+# CoreWF restores with its own package sources only: ours would block them.
 for project in UiPath.Workflow.Runtime UiPath.Workflow; do
   dotnet pack "$src/$project/$project.csproj" -c Debug -clp:ErrorsOnly \
     -p:Optimize=true \
     -p:SolutionDir="$src/" \
+    -p:RestoreConfigFile="$src/NuGet.Config" \
     -p:EnableWindowsTargeting=true \
     -p:EnableSourceControlManagerQueries=false \
     -p:EnableSourceLink=false \
