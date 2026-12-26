@@ -1,0 +1,111 @@
+<Activity x:Class="RehostedWorkflowDesigner.Workflow" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:sads="http://schemas.microsoft.com/netfx/2010/xaml/activities/debugger" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <Sequence sads:DebugSymbol.Symbol="dw1DOlxFbXB0eS54YW1sAA==">
+    <StateMachine InitialState="{x:Reference __ReferenceID0}" DisplayName="Traffic light">
+      <State x:Name="__ReferenceID0" DisplayName="Red">
+        <State.Entry>
+          <WriteLine DisplayName="Show Red" Text="Red" />
+        </State.Entry>
+        <State.Transitions>
+          <Transition DisplayName="2 seconds">
+            <Transition.Trigger>
+              <Delay DisplayName="Wait">
+                <InArgument x:TypeArguments="x:TimeSpan">
+                  <CSharpValue x:TypeArguments="x:TimeSpan">TimeSpan.FromSeconds(2)</CSharpValue>
+                </InArgument>
+              </Delay>
+            </Transition.Trigger>
+            <Transition.To>
+              <State x:Name="__ReferenceID1" DisplayName="Green">
+                <State.Entry>
+                  <WriteLine DisplayName="Show Green" Text="Green" />
+                </State.Entry>
+                <State.Transitions>
+                  <Transition DisplayName="3 seconds">
+                    <Transition.Trigger>
+                      <Delay DisplayName="Wait">
+                        <InArgument x:TypeArguments="x:TimeSpan">
+                          <CSharpValue x:TypeArguments="x:TimeSpan">TimeSpan.FromSeconds(3)</CSharpValue>
+                        </InArgument>
+                      </Delay>
+                    </Transition.Trigger>
+                    <Transition.To>
+                      <State x:Name="__ReferenceID2" DisplayName="Yellow">
+                        <State.Entry>
+                          <WriteLine DisplayName="Show Yellow" Text="Yellow" />
+                        </State.Entry>
+                        <State.Transitions>
+                          <Transition DisplayName="again">
+                            <Transition.Trigger>
+                              <Delay DisplayName="Wait">
+                                <InArgument x:TypeArguments="x:TimeSpan">
+                                  <CSharpValue x:TypeArguments="x:TimeSpan">TimeSpan.FromSeconds(1)</CSharpValue>
+                                </InArgument>
+                              </Delay>
+                            </Transition.Trigger>
+                            <Transition.To>
+                              <x:Reference>__ReferenceID0</x:Reference>
+                            </Transition.To>
+                            <Transition.Condition>
+                              <CSharpValue x:TypeArguments="x:Boolean">rounds &lt; 2</CSharpValue>
+                            </Transition.Condition>
+                          </Transition>
+                          <Transition DisplayName="after 2 rounds">
+                            <Transition.Trigger>
+                              <Delay DisplayName="Wait">
+                                <InArgument x:TypeArguments="x:TimeSpan">
+                                  <CSharpValue x:TypeArguments="x:TimeSpan">TimeSpan.FromSeconds(1)</CSharpValue>
+                                </InArgument>
+                              </Delay>
+                            </Transition.Trigger>
+                            <Transition.Condition>
+                              <CSharpValue x:TypeArguments="x:Boolean">rounds &gt;= 2</CSharpValue>
+                            </Transition.Condition>
+                            <Transition.To>
+                              <State x:Name="__ReferenceID3" DisplayName="Off" IsFinal="True">
+                                <State.Entry>
+                                  <WriteLine DisplayName="Show Off" Text="Off" />
+                                </State.Entry>
+                              </State>
+                            </Transition.To>
+                          </Transition>
+                        </State.Transitions>
+                      </State>
+                    </Transition.To>
+                    <Transition.Action>
+                      <Assign x:TypeArguments="x:Int32" DisplayName="Count the round">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:Int32">
+                            <CSharpReference x:TypeArguments="x:Int32">rounds</CSharpReference>
+                          </OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:Int32">
+                            <CSharpValue x:TypeArguments="x:Int32">rounds + 1</CSharpValue>
+                          </InArgument>
+                        </Assign.Value>
+                      </Assign>
+                    </Transition.Action>
+                  </Transition>
+                </State.Transitions>
+              </State>
+            </Transition.To>
+          </Transition>
+        </State.Transitions>
+      </State>
+      <x:Reference>__ReferenceID1</x:Reference>
+      <x:Reference>__ReferenceID2</x:Reference>
+      <x:Reference>__ReferenceID3</x:Reference>
+      <StateMachine.Variables>
+        <Variable x:TypeArguments="x:Int32" Default="0" Name="rounds" />
+      </StateMachine.Variables>
+    </StateMachine>
+  </Sequence>
+</Activity>

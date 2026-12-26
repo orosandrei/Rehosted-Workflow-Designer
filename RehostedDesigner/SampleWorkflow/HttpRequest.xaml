@@ -1,0 +1,68 @@
+<Activity x:Class="RehostedWorkflowDesigner.Workflow" this:Workflow.Url="https://example.com" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mmw="clr-namespace:MeetupWfIntro.MeetupActivityLibrary.Web;assembly=MeetupActivityLibrary" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sads="http://schemas.microsoft.com/netfx/2010/xaml/activities/debugger" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:RehostedWorkflowDesigner" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="Url" Type="InArgument(x:String)" />
+    <x:Property Name="Length" Type="OutArgument(x:Int32)" />
+  </x:Members>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <Sequence sads:DebugSymbol.Symbol="dw1DOlxFbXB0eS54YW1sAA==">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="page" />
+    </Sequence.Variables>
+    <TryCatch DisplayName="Download a page">
+      <TryCatch.Try>
+        <Sequence DisplayName="Download">
+          <mmw:HttpGet DisplayName="HTTP GET">
+            <mmw:HttpGet.Result>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String">page</CSharpReference>
+              </OutArgument>
+            </mmw:HttpGet.Result>
+            <mmw:HttpGet.Url>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String">Url</CSharpValue>
+              </InArgument>
+            </mmw:HttpGet.Url>
+          </mmw:HttpGet>
+          <Assign x:TypeArguments="x:Int32" DisplayName="Measure">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:Int32">
+                <CSharpReference x:TypeArguments="x:Int32">Length</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:Int32">
+                <CSharpValue x:TypeArguments="x:Int32">page.Length</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <WriteLine>
+            <InArgument x:TypeArguments="x:String">
+              <CSharpValue x:TypeArguments="x:String">"Downloaded " + Length + " characters from " + Url</CSharpValue>
+            </InArgument>
+          </WriteLine>
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="s:Exception">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+            </ActivityAction.Argument>
+            <WriteLine>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String">"The download failed: " + exception.Message</CSharpValue>
+              </InArgument>
+            </WriteLine>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+  </Sequence>
+</Activity>

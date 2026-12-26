@@ -1,0 +1,26 @@
+<Activity x:Class="RehostedWorkflowDesigner.Workflow" this:Workflow.Name="World" this:Workflow.Times="3" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:sads="http://schemas.microsoft.com/netfx/2010/xaml/activities/debugger" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:RehostedWorkflowDesigner" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="Name" Type="InArgument(x:String)" />
+    <x:Property Name="Times" Type="InArgument(x:Int32)" />
+    <x:Property Name="Greeting" Type="OutArgument(x:String)" />
+  </x:Members>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <Sequence sads:DebugSymbol.Symbol="dw1DOlxFbXB0eS54YW1sAA==">
+    <Assign x:TypeArguments="x:String" DisplayName="Compose the greeting" To="[Greeting]" Value="[&quot;Hello &quot; &amp; Name &amp; &quot;!&quot;]" />
+    <ForEach x:TypeArguments="x:Int32" DisplayName="Repeat" Values="[Enumerable.Range(1, Times)]">
+      <ActivityAction x:TypeArguments="x:Int32">
+        <ActivityAction.Argument>
+          <DelegateInArgument x:TypeArguments="x:Int32" Name="item" />
+        </ActivityAction.Argument>
+        <WriteLine Text="[item &amp; &quot;: &quot; &amp; Greeting]" />
+      </ActivityAction>
+    </ForEach>
+  </Sequence>
+</Activity>

@@ -1,0 +1,38 @@
+<Project Sdk="OpenAvalon.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OpenAvalonWpfBootstrap>false</OpenAvalonWpfBootstrap>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>RehostedWorkflowDesigner.Engine</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.IO" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="3.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../RehostedDesigner/*.xaml" Exclude="../../RehostedDesigner/App.xaml" Link="AppFiles/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../RehostedDesigner/SampleWorkflow/*.xaml" Link="AppFiles/SampleWorkflow/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../WorkflowDesigner.Engine/WorkflowDesigner.Engine.csproj" />
+    <!-- Used by a sample workflow -->
+    <ProjectReference Include="../../ActivityLibraries/MeetupActivityLibrary/MeetupActivityLibrary.csproj" />
+  </ItemGroup>
+
+</Project>

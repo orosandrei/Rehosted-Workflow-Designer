@@ -1,0 +1,46 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/cache@v6
+        id: corewf
+        with:
+          path: artifacts/local-feed/*.nupkg
+          key: corewf-${{ runner.os }}-${{ hashFiles('Directory.Build.props', 'eng/*') }}
+
+      - name: Pack CoreWF
+        if: steps.corewf.outputs.cache-hit != 'true' && runner.os != 'Windows'
+        run: eng/pack-corewf.sh
+
+      - name: Pack CoreWF (Windows)
+        if: steps.corewf.outputs.cache-hit != 'true' && runner.os == 'Windows'
+        shell: pwsh
+        run: eng/pack-corewf.ps1
+
+      - name: Build
+        run: dotnet build RehostedWFdesignerShowcase.sln
+
+      - name: Test
+        run: dotnet run --no-build --project tests/WorkflowDesigner.Engine.Tests
