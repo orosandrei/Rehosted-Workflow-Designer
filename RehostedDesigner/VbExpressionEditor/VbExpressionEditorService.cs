@@ -1,12 +1,9 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using RehostedWorkflowDesigner.Helpers;
 using System;
 using System.Activities.Presentation.Hosting;
 using System.Activities.Presentation.Model;
 using System.Activities.Presentation.View;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Windows;
 
 namespace RehostedWorkflowDesigner.VbExpressionEditor
 {
@@ -18,24 +15,27 @@ namespace RehostedWorkflowDesigner.VbExpressionEditor
         }
         public IExpressionEditorInstance CreateExpressionEditor(AssemblyContextControlItem assemblies, ImportedNamespaceContextItem importedNamespaces, List<ModelItem> variables, string text)
         {
-            VbExpressionEditorInstance instance = new VbExpressionEditorInstance();
-            return instance;
+            return CreateExpressionEditor(importedNamespaces, variables, text);
         }
         public IExpressionEditorInstance CreateExpressionEditor(AssemblyContextControlItem assemblies, ImportedNamespaceContextItem importedNamespaces, List<ModelItem> variables, string text, System.Windows.Size initialSize)
         {
-            VbExpressionEditorInstance instance = new VbExpressionEditorInstance();
-            return instance;
+            return CreateExpressionEditor(importedNamespaces, variables, text);
         }
         public IExpressionEditorInstance CreateExpressionEditor(AssemblyContextControlItem assemblies, ImportedNamespaceContextItem importedNamespaces, List<ModelItem> variables, string text, Type expressionType)
         {
-            VbExpressionEditorInstance instance = new VbExpressionEditorInstance();
-            return instance;
+            return CreateExpressionEditor(importedNamespaces, variables, text);
         }
         public IExpressionEditorInstance CreateExpressionEditor(AssemblyContextControlItem assemblies, ImportedNamespaceContextItem importedNamespaces, List<ModelItem> variables, string text, Type expressionType, System.Windows.Size initialSize)
         {
-            VbExpressionEditorInstance instance = new VbExpressionEditorInstance();
-            return instance;
+            return CreateExpressionEditor(importedNamespaces, variables, text);
         }
+
+        private static IExpressionEditorInstance CreateExpressionEditor(ImportedNamespaceContextItem importedNamespaces, List<ModelItem> variables, string text)
+        {
+            var symbols = ExpressionScope.GetSymbols(variables, StringComparer.OrdinalIgnoreCase);
+            return new VbExpressionEditorInstance(new ExpressionCompletion(true, importedNamespaces.ImportedNamespaces, symbols), text);
+        }
+
         public void UpdateContext(AssemblyContextControlItem assemblies, ImportedNamespaceContextItem importedNamespaces)
         {
 

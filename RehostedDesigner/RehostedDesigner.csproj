@@ -268,6 +268,9 @@
     <Compile Include="CSharpExpressionEditor\ParserContext.cs" />
     <Compile Include="Helpers\ConsoleWriter.cs" />
     <Compile Include="Helpers\ConsoleWriterEventArgs.cs" />
+    <Compile Include="Helpers\ExpressionCompletion.cs" />
+    <Compile Include="Helpers\ExpressionScope.cs" />
+    <Compile Include="Helpers\LocalTypes.cs" />
     <Compile Include="Helpers\QueryCompletionData.cs" />
     <Compile Include="CSharpExpressionEditor\RoslynExpressionEditor.xaml.cs">
       <DependentUpon>RoslynExpressionEditor.xaml</DependentUpon>

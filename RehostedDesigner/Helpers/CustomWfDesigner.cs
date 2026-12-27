@@ -6,6 +6,7 @@ using System.Activities.Core.Presentation;
 using System.Activities.Presentation;
 using System.Activities.Presentation.View;
 using System.Activities.Statements;
+using System.IO;
 
 namespace RehostedWorkflowDesigner.Helpers
 {
@@ -47,7 +48,17 @@ namespace RehostedWorkflowDesigner.Helpers
             new DesignerMetadata().Register();
 
             //load Workflow Xaml
-            _wfDesigner.Load(sourceFile);
+            var xaml = File.ReadAllText(sourceFile);
+            var namedXaml = LocalTypes.NameAssemblies(xaml, AppDomain.CurrentDomain.GetAssemblies());
+            if (namedXaml == xaml)
+            {
+                _wfDesigner.Load(sourceFile);
+            }
+            else
+            {
+                _wfDesigner.Text = namedXaml;
+                _wfDesigner.Load();
+            }
         }
 
         /// <summary>

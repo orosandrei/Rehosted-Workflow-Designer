@@ -348,6 +348,10 @@ namespace RehostedWorkflowDesigner.Views
 
             if (dialogOpen.ShowDialog() == true)
             {
+                var missing = LocalTypes.GetMissingNamespaces(File.ReadAllText(dialogOpen.FileName), AppDomain.CurrentDomain.GetAssemblies());
+                if (missing.Count > 0)
+                    MessageBox.Show("The workflow uses types that are in none of the loaded libraries. Their namespaces: " + String.Join(", ", missing) + ".\n\nLoad the library that has them in InitializeActivitiesToolbox.", "Open Workflow", MessageBoxButton.OK, MessageBoxImage.Warning);
+
                 using (var file = new StreamReader(dialogOpen.FileName, true))
                 {
                     CustomWfDesigner.NewInstance(dialogOpen.FileName);

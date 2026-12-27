@@ -1,17 +1,11 @@
 ﻿using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Highlighting;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.VisualBasic;
 using RehostedWorkflowDesigner.Helpers;
 using System;
-using System.Activities.Presentation.Model;
 using System.Activities.Presentation.View;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -21,11 +15,13 @@ namespace RehostedWorkflowDesigner.VbExpressionEditor
     public class VbExpressionEditorInstance : TextEditor, IExpressionEditorInstance
     {
         private CompletionWindow completionWindow;
+        private readonly ExpressionCompletion completion;
 
-        private TextBox textBox = new TextBox();
-
-        public VbExpressionEditorInstance()
+        public VbExpressionEditorInstance(ExpressionCompletion completion, string text)
         {
+            this.completion = completion;
+            this.Text = text;
+
             this.TextArea.TextEntering += TextArea_TextEntering;
             this.TextArea.TextEntered += TextArea_TextEntered;
             this.TextArea.LostKeyboardFocus += TextArea_LostFocus;
@@ -41,46 +37,9 @@ namespace RehostedWorkflowDesigner.VbExpressionEditor
             {
                 try
                 {
-                    string startString = @"
-Imports System
-Imports System.Collections.Generic
-Imports System.Text
+                    var symbols = completion.GetMembers(this.Text.Substring(0, this.CaretOffset));
 
-Namespace SomeNamespace
-
-Public Class NotAProgram 
-Private Sub SomeMethod()
-"
-+ "var blah = ";
-           
-         string endString = @" 
-
-        End Sub
-    End Class
-End Namespace                       
-";
-                    string codeString = startString + this.Text.Substring(0, this.CaretOffset) + endString;
-
-                    var tree = VisualBasicSyntaxTree.ParseText(codeString);
-
-                    var root = (Microsoft.CodeAnalysis.VisualBasic.Syntax.CompilationUnitSyntax)tree.GetRoot();
-
-                    var compilation = VisualBasicCompilation.Create("CustomIntellisense")
-                                               .AddReferences(MetadataReference.CreateFromFile(typeof(object).Assembly.Location))
-                                               .AddSyntaxTrees(tree);
-
-                    var model = compilation.GetSemanticModel(tree);
-
-                    var exprString = root.FindToken(codeString.LastIndexOf('.') - 1).Parent;
-
-                    var literalInfo = model.GetTypeInfo(exprString);
-
-                    var stringTypeSymbol = (INamedTypeSymbol)literalInfo.Type;
-                    IList<ISymbol> symbols = new List<ISymbol>() { };
-                    foreach (var s in (from method in stringTypeSymbol.GetMembers() where method.DeclaredAccessibility == Accessibility.Public select method).Distinct())
-                        symbols.Add(s);
-
-                    if (symbols != null && symbols.Count > 0)
+                    if (symbols.Count > 0)
                     {
                         completionWindow = new CompletionWindow(this.TextArea);
                         IList<ICompletionData> data = completionWindow.CompletionList.CompletionData;

@@ -1,12 +1,8 @@
 ﻿using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Highlighting;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using RehostedWorkflowDesigner.Helpers;
 using System;
-using System.Activities.Presentation.Model;
 using System.Activities.Presentation.View;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,10 +15,13 @@ namespace RehostedWorkflowDesigner.CSharpExpressionEditor
     public class RoslynExpressionEditorInstance : TextEditor, IExpressionEditorInstance
     {
         private CompletionWindow completionWindow;
-        private string variableDeclarations;
+        private readonly ExpressionCompletion completion;
 
-        public RoslynExpressionEditorInstance()
+        public RoslynExpressionEditorInstance(ExpressionCompletion completion, string text)
         {
+            this.completion = completion;
+            this.Text = text;
+
             this.TextArea.TextEntering += TextArea_TextEntering;
             this.TextArea.TextEntered += TextArea_TextEntered;
             this.TextArea.LostKeyboardFocus += TextArea_LostFocus; // Need to detach events.
@@ -32,36 +31,10 @@ namespace RehostedWorkflowDesigner.CSharpExpressionEditor
             this.FontSize = 12;
         }
 
-        public RoslynExpressionEditorInstance(Size initialSize) : this()
+        public RoslynExpressionEditorInstance(ExpressionCompletion completion, string text, Size initialSize) : this(completion, text)
         {
             this.Width = initialSize.Width;
             this.Height = initialSize.Height;
-        }
-
-        public void UpdateInstance(List<ModelItem> variables, string text)
-        {
-            this.Text = text;
-            if (variables != null)
-                try
-                {
-                    if (variables.Count > 0)
-                    {
-                        this.variableDeclarations = string.Join("", variables.Select(v =>
-                        {
-                            var c = v.GetCurrentValue() as System.Activities.Variable;
-                            if (c != null)
-                                return c.Type.FullName + " " + c.Name + ";\n";
-                            var d = v.GetCurrentValue() as System.Activities.DelegateArgument;
-                            if (d != null)
-                                return d.Type.FullName + " " + d.Name + ";\n";
-                            return null;
-                        }).ToArray());
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex.ToString());
-                }
         }
 
         private void TextArea_TextEntered(object sender, System.Windows.Input.TextCompositionEventArgs e)
@@ -70,32 +43,9 @@ namespace RehostedWorkflowDesigner.CSharpExpressionEditor
             {
                 try
                 {
-                    string startString = RoslynExpressionEditorService.Instance.UsingNamespaces
-                        + "using System; using System.Collections.Generic; using System.Text; namespace SomeNamespace { public class NotAProgram { private void SomeMethod() { "
-                        + variableDeclarations + "var blah = ";
-                    string endString = " ; } } }";
-                    string codeString = startString + this.Text.Substring(0, this.CaretOffset) + endString;
+                    var symbols = completion.GetMembers(this.Text.Substring(0, this.CaretOffset));
 
-                    var tree = CSharpSyntaxTree.ParseText(codeString);
-
-                    var root = (CompilationUnitSyntax)tree.GetRoot();
-
-                    var compilation = CSharpCompilation.Create("CustomIntellisense")
-                                               .AddReferences(MetadataReference.CreateFromFile(typeof(object).Assembly.Location))
-                                               .AddSyntaxTrees(tree);
-
-                    var model = compilation.GetSemanticModel(tree);
-
-                    var exprString = root.FindToken(codeString.LastIndexOf('.') - 1).Parent;
-
-                    var literalInfo = model.GetTypeInfo(exprString);
-
-                    var stringTypeSymbol = (INamedTypeSymbol)literalInfo.Type;
-                    IList<ISymbol> symbols = new List<ISymbol>() { };
-                    foreach (var s in (from method in stringTypeSymbol.GetMembers() where method.DeclaredAccessibility == Accessibility.Public select method).Distinct())
-                        symbols.Add(s);
-
-                    if (symbols != null && symbols.Count > 0)
+                    if (symbols.Count > 0)
                     {
                         completionWindow = new CompletionWindow(this.TextArea);
                         IList<ICompletionData> data = completionWindow.CompletionList.CompletionData;
