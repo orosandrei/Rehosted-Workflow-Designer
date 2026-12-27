@@ -25,8 +25,6 @@ To open a workflow directly, add its path: `dotnet run --project RehostedDesigne
 
 On Linux, the Open and Save dialogs need a desktop portal (GNOME, KDE and most other desktops have one), `zenity` or `kdialog`.
 
-**Tested so far:** the app on Linux (Wayland). The app has not been tried on Windows or macOS yet; reports are welcome.
-
 ## What it does ##
 
 * **Designer:** sequences, flowcharts, state machines and the other CoreWF activities, with drag and drop, copy and paste, undo and redo
