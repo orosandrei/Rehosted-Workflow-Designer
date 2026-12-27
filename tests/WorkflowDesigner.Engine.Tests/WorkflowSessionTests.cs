@@ -1,6 +1,7 @@
 using System.Activities;
 using System.Activities.Statements;
 using System.Activities.Tracking;
+using System.Reflection;
 using Xunit;
 
 namespace RehostedWorkflowDesigner.Engine;
@@ -226,6 +227,35 @@ public sealed class WorkflowSessionTests
 	{
 		const string xaml = """<Activity xmlns:a="clr-namespace:Twilio;assembly=Twilio.Api" xmlns:b="clr-namespace:System;assembly=mscorlib" xmlns:c="clr-namespace:X;assembly=MeetupActivityLibrary" />""";
 		Assert.Equal(new[] { "Twilio.Api" }, WorkflowSession.GetMissingLibraries(xaml, new[] { typeof(MeetupWfIntro.MeetupActivityLibrary.Web.HttpGet).Assembly }));
+	}
+
+	// Visual Studio leaves the assembly out for types in the project of the workflow.
+	const string ProjectTypesXaml = """
+		<Activity x:Class="MiddleOffice.Review" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:local="clr-namespace:MiddleOffice" xmlns:mca="clr-namespace:Microsoft.CSharp.Activities;assembly=System.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+		  <x:Members><x:Property Name="request" Type="InArgument(local:ReviewRequest)" /></x:Members>
+		  <local:Review.request><InArgument x:TypeArguments="local:ReviewRequest"><mca:CSharpValue x:TypeArguments="local:ReviewRequest">new MiddleOffice.ReviewRequest { Action = "Approve" }</mca:CSharpValue></InArgument></local:Review.request>
+		  <Sequence><WriteLine><InArgument x:TypeArguments="x:String"><mca:CSharpValue x:TypeArguments="x:String">request.Action</mca:CSharpValue></InArgument></WriteLine></Sequence>
+		</Activity>
+		""";
+
+	[Fact]
+	public void Types_of_the_workflows_own_project_are_found_in_the_activity_libraries()
+	{
+		var session = new WorkflowSession(ProjectTypesXaml, new[] { typeof(MiddleOffice.ReviewRequest).Assembly });
+		Assert.True(session.GetState().Accepted, session.GetState().Error);
+		var output = new StringWriter();
+		var result = session.Run(extensions: new object[] { output });
+		Assert.True(result.Succeeded, result.Message);
+		Assert.Equal("Approve", output.ToString().Trim());
+	}
+
+	[Fact]
+	public void A_missing_library_is_named_by_its_namespace_when_the_workflow_does_not_name_it()
+	{
+		Assert.Equal(new[] { "the library with the namespace MiddleOffice" }, WorkflowSession.GetMissingLibraries(ProjectTypesXaml, Array.Empty<Assembly>()));
+		Assert.Empty(WorkflowSession.GetMissingLibraries(ProjectTypesXaml, new[] { typeof(MiddleOffice.ReviewRequest).Assembly }));
+		const string ownClassOnly = """<Activity x:Class="App.Main" xmlns:this="clr-namespace:App" this:Main.name="x" />""";
+		Assert.Empty(WorkflowSession.GetMissingLibraries(ownClassOnly, Array.Empty<Assembly>()));
 	}
 
 	[Fact]

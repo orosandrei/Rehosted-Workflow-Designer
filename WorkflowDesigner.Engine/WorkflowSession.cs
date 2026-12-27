@@ -1,6 +1,7 @@
 // Adapted from WorkflowDesigner.Host in lextudio/opendevelop-addins (MIT). See THIRD-PARTY-NOTICES.md.
 using System.Activities;
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace RehostedWorkflowDesigner.Engine;
 
@@ -24,7 +25,7 @@ public sealed partial class WorkflowSession
 	public WorkflowSession(string xaml, IEnumerable<Assembly>? activityLibraries = null)
 	{
 		this.activityLibraries = activityLibraries?.ToArray() ?? Array.Empty<Assembly>();
-		Document.Reset(xaml);
+		Document.Reset(NameAssembliesOfLocalTypes(xaml, this.activityLibraries));
 		CurrentState();
 	}
 
@@ -47,13 +48,33 @@ public sealed partial class WorkflowSession
 	}
 
 	/// <summary>The libraries that a workflow uses and that cannot be loaded, to explain why it does not open.</summary>
-	public static IReadOnlyList<string> GetMissingLibraries(string xaml, IEnumerable<Assembly> activityLibraries) =>
-		System.Text.RegularExpressions.Regex.Matches(xaml, "clr-namespace:[^;\"']*;assembly=([^\"']+)").Select(match => match.Groups[1].Value.Trim()).Distinct(StringComparer.OrdinalIgnoreCase)
+	public static IReadOnlyList<string> GetMissingLibraries(string xaml, IEnumerable<Assembly> activityLibraries)
+	{
+		// Visual Studio also declares the namespace of the workflow's own class, which needs no library.
+		var ownClass = Regex.Match(xaml, "x:Class=[\"'](?:[^\"']*\\.)?([^\"'.]+)[\"']").Groups[1].Value;
+		var unnamed = LocalNamespace.Matches(NameAssembliesOfLocalTypes(xaml, activityLibraries))
+			.Where(match => Regex.Matches(xaml, @"\b" + Regex.Escape(match.Groups["prefix"].Value) + @":(\w+)").Any(use => use.Groups[1].Value != ownClass))
+			.Select(match => "the library with the namespace " + match.Groups["namespace"].Value);
+		return MissingNamedLibraries(xaml, activityLibraries).Concat(unnamed).Distinct().ToList();
+	}
+
+	static readonly Regex LocalNamespace = new("""xmlns:(?<prefix>[\w.-]+)\s*=\s*["']clr-namespace:(?<namespace>[^;"']+)(?=["'])""");
+
+	/// <summary>Visual Studio leaves the assembly out for types in the project of the workflow. Here such
+	/// types come from an activity library, and the XAML reader only finds them when it is named.</summary>
+	static string NameAssembliesOfLocalTypes(string xaml, IEnumerable<Assembly> activityLibraries) =>
+		LocalNamespace.Replace(xaml, match =>
+			activityLibraries.FirstOrDefault(library => library.GetTypes().Any(type => type.Namespace == match.Groups["namespace"].Value)) is { } library
+				? match.Value + ";assembly=" + library.GetName().Name
+				: match.Value);
+
+	static IEnumerable<string> MissingNamedLibraries(string xaml, IEnumerable<Assembly> activityLibraries) =>
+		Regex.Matches(xaml, "clr-namespace:[^;\"']*;assembly=([^\"']+)").Select(match => match.Groups[1].Value.Trim()).Distinct(StringComparer.OrdinalIgnoreCase)
 			.Where(name => activityLibraries.All(library => !string.Equals(library.GetName().Name, name, StringComparison.OrdinalIgnoreCase)))
 			.Where(name => {
 				try { Assembly.Load(name); return false; }
 				catch (Exception exception) when (exception is IOException or BadImageFormatException) { return true; }
-			}).ToList();
+			});
 
 	/// <param name="typeName">The type name of a toolbox item. A generic activity needs its type argument filled in, see <see cref="CloseGenericType"/>.</param>
 	/// <param name="index">The position in a list of activities, or -1 for the end.</param>
