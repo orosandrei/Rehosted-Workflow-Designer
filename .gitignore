@@ -57,6 +57,7 @@ _ReSharper*/
 #NuGet
 packages/
 *.nupkg
+*.snupkg
 
 #ncrunch
 *ncrunch*
@@ -67,4 +68,6 @@ packages/
 
 #Test files
 *.testsettings
-/.vs/RehostedWFdesignerShowcase/v15
+
+#Visual Studio cache and local settings
+.vs/

@@ -111,7 +111,7 @@ namespace RehostedWorkflowDesigner.Views
                 _wfToolbox = new ToolboxControl();
 
                 //load dependency
-                AppDomain.CurrentDomain.Load("Twilio.Api");
+                AppDomain.CurrentDomain.Load("Twilio");
                 // load Custom Activity Libraries into current domain
                 //AppDomain.CurrentDomain.Load("MeetupActivityLibrary");
                 // load System Activity Libraries into current domain; uncomment more if libraries below available on your system
